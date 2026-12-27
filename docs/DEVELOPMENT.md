@@ -291,7 +291,12 @@
 - 직접 호출로 403(비밀 헤더 없음), 단어 288개가 기존과 동일, signup 400, ssv 200을 확인했다.
 - CloudFront 경유로 `via: Caddy`, 단어·인증·광고 경로가 정상이었다.
 - SES 권한을 확인했다(메일은 발송하지 않음).
-**다음 할 일**: 실기기 전 기능 점검(로그인·기록·광장·회상·광고·메일). 1~2일 뒤 옛 리소스(RDS·ECS·API Gateway·VPC Link·Cloud Map·관련 SG·경보)를 삭제하고, 가동 감시 경보를 새로 만든다.
+**정리(같은 날, 사용자 지시)**:
+- 지운 것: CloudFront `define-apigw` 오리진, API Gateway, VPC Link, ECS 서비스·클러스터·태스크 정의, Cloud Map(네임스페이스·프라이빗 존), RDS(삭제 보호를 해제했고 최종 스냅샷은 덤프로 대체), SG 3개, 옛 경보 3개, ERROR 지표 필터, 로그 그룹, IAM 역할 `define-ecs-execution`·`define-ecs-task`.
+- ECR에는 최근 이미지 5개만 남는다.
+- **새 감시**: Route 53 헬스체크(HTTPS `/api/health`, 30초) → us-east-1 경보 `define-api-down` → SNS `define-alerts`(메일 구독 확인 필요). SES 경보 3개는 그대로 둔다.
+- 남은 과금: Lightsail $7, Route 53 존 $0.5와 헬스체크 $0.5, CloudFront·S3(무료 범위)·ECR(소액).
+**다음 할 일**: 실기기 전 기능 점검(로그인·기록·광장·회상·광고·메일).
 
 ### 2026-11-15 (8) — 정의 1개당 +3 잉크(하루 5개) · 연속 보너스는 30일 이후 마일스톤만
 
