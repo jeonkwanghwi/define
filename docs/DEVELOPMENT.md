@@ -275,6 +275,24 @@
 > 개발·기능명세·디자인 시스템 구현·기술 결정 변경만 누적. 역시간순(최신 위).
 > 형식: `### 2026-10-12 — "준비 중" 세 자리를 가린다 (심사 2.1 대비)
 
+### 2026-12-27 — 운영 API를 Lightsail 1대로 이사 (월 ~$40 → ~$8)
+
+**왜**: 사용자 7명 규모에 관리형 구조(API Gateway·VPC Link·ECS Fargate·RDS)가 과했다. 12월 실청구는 26일까지 $34(월 ~$40)였다.
+**무엇을**:
+- Lightsail `define-api`(서울, micro_3_0 1GB, $7, 고정 IP) 1대에 docker compose로 Postgres 16 + API + Caddy(HTTPS 자동 인증서)를 올렸다. 구성 파일은 `infra/lightsail/`에 있다(README 참고).
+- 앱 수정은 없다. CloudFront `/api` 오리진만 `define-apigw`에서 `define-lightsail`(api-origin.defineink.com, x-origin-secret 유지)로 바꿨다.
+- 데이터: RDS를 pg_dump(일회성 Fargate 작업 → presigned S3) → 복원했다. 전환 때는 ECS를 0으로 멈추고 최종 덤프를 다시 복원했다. API 중단은 약 4분(14:04–14:08 KST)이었다. 백업 원본은 `~/define-backups/`와 S3 `define-backups-…/rds/`에 있다.
+- 사용자 IP: Caddy `trusted_proxies`로 XFF를 보존해 `trust proxy 2`가 사용자 IP를 고른다. 옛 `X-Cf-Forwarded-For`는 `header_up`으로 지운다(에코 서버로 위조 시도를 확인했다).
+- **함정**: Caddyfile을 파일 단위로 마운트하면 `mv`로 바꿀 때 컨테이너가 옛 파일을 계속 본다 → 폴더(`./caddy`) 마운트로 바꿨다.
+- 권한: IAM 사용자 `define-lightsail`(SES no-reply 발송·ECR define-api 읽기·백업 버킷 쓰기만).
+- 백업: 매일 04:10 KST pg_dump → S3 `lightsail/`(30일).
+- 배포는 이제 `bash infra/lightsail/deploy.sh`다(예전 ECS용 deploy-api.sh는 쓰지 않는다).
+**검증**:
+- 직접 호출로 403(비밀 헤더 없음), 단어 288개가 기존과 동일, signup 400, ssv 200을 확인했다.
+- CloudFront 경유로 `via: Caddy`, 단어·인증·광고 경로가 정상이었다.
+- SES 권한을 확인했다(메일은 발송하지 않음).
+**다음 할 일**: 실기기 전 기능 점검(로그인·기록·광장·회상·광고·메일). 1~2일 뒤 옛 리소스(RDS·ECS·API Gateway·VPC Link·Cloud Map·관련 SG·경보)를 삭제하고, 가동 감시 경보를 새로 만든다.
+
 ### 2026-11-15 (8) — 정의 1개당 +3 잉크(하루 5개) · 연속 보너스는 30일 이후 마일스톤만
 
 **무엇을**(사용자 결정: 상한 있는 정의 보상):
