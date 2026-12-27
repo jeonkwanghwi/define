@@ -1,0 +1,16 @@
+{
+	servers {
+		# CloudFront가 붙인 X-Forwarded-For(…, 사용자 IP)를 지우지 않고 뒤에 CloudFront IP만 덧붙이게.
+		# 그래야 서버의 trust proxy 2가 사용자 IP를 고른다. 이 서버를 직접 부르면 헤더를 위조할 수 있지만,
+		# 서버가 CloudFront 비밀 헤더(x-origin-secret) 없는 요청을 거절하므로 레이트 리밋 우회는 막힌다.
+		trusted_proxies static 0.0.0.0/0
+	}
+}
+
+api-origin.defineink.com {
+	reverse_proxy api:3000 {
+		# API Gateway 시절 쓰던 IP 복원 헤더 — 이제는 사용자가 보낸 값이라 반드시 지운다.
+		# (서버가 이 헤더를 X-Forwarded-For 자리에 돌려놓으므로, 남기면 IP를 위조해 레이트 리밋을 피할 수 있다.)
+		header_up -X-Cf-Forwarded-For
+	}
+}
