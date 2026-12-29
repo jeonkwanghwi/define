@@ -275,6 +275,21 @@
 > 개발·기능명세·디자인 시스템 구현·기술 결정 변경만 누적. 역시간순(최신 위).
 > 형식: `### 2026-10-12 — "준비 중" 세 자리를 가린다 (심사 2.1 대비)
 
+### 2026-12-28 — 새 서버 실기기 점검 1차 · 감시 메일 확인
+
+**무엇을**:
+- SNS `define-alerts` 메일 구독 확인을 마쳤다(`definepjt@gmail.com`). 27일 14:16에 온 `define-api-no-running-task` 경보는 ECS를 끈 탓에 예상대로 울린 것이고, 그 경보는 이미 삭제했다.
+- 실기기(앱 업데이트 없이 그대로) 확인: 로그인, 정의 저장(28일 14:17 "희망"), 하루 +3 보상(`entryRewardCount` 1)을 새 서버 DB에서 확인했다. 최근 1시간 API 오류 0건, 컨테이너 3개 모두 정상.
+- **SSH 함정**: Lightsail 22번 포트는 맥북의 현재 공인 IP 하나만 허용한다. 카페 등으로 장소를 옮기면 IP가 바뀌어 접속이 타임아웃된다. 그때는 `curl -s https://checkip.amazonaws.com`으로 IP를 확인하고 `aws lightsail open-instance-public-ports`(22, 새 IP/32)로 추가한 뒤 `close-instance-public-ports`로 옛 IP를 닫는다. 앱 사용과는 무관하다.
+- DB 조회: `cd /opt/define && docker compose exec -T db psql -U define -d define`. 테이블 이름은 소문자 복수형이다(`users`, `entries` …).
+
+**다음 할 일**:
+- 실기기 점검 나머지: 광장, 회상 대화, 광고 +30, 가입 메일.
+- TestFlight 빌드 20(1.0.2): 연속 칩·달력, +3 토스트, 24시간 알림 시간, 실제 알림 도착, 팔레트.
+- ASC 1.0.2 버전 생성과 빌드 20 연결(제출은 사용자가 한다).
+- Android: 사용자의 Play Console 신원 인증을 기다린다.
+- Apple sagongtae 계정: 환불 회신을 기다리고, 기기에서 구독을 해지한다.
+
 ### 2026-12-27 — 운영 API를 Lightsail 1대로 이사 (월 ~$40 → ~$8)
 
 **왜**: 사용자 7명 규모에 관리형 구조(API Gateway·VPC Link·ECS Fargate·RDS)가 과했다. 12월 실청구는 26일까지 $34(월 ~$40)였다.
